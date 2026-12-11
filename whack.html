@@ -1,0 +1,460 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}</style></head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@600&family=Press+Start+2P&family=Prompt:wght@500;600&display=swap">
+<style>
+/* Layout: a teal-and-orange cabinet. Marquee, a CRT screen holding a 3x3 grid of burrows where annoying things pop up to be whacked (and a few friendly things that must be spared), a coin button below, and a one-line best-title record. */
+:root {
+  --page: #FFF1DE;
+  --card: #FFFFFF;
+  --ink: #2A1B10;
+  --muted: #6D5646;
+  --line: #E8CFAE;
+  --cab: #0F6275;
+  --cab-deep: #093E4C;
+  --cab-edge: #05242D;
+  --orange: #FF8A3D;
+  --yellow: #FFE14D;
+  --cyan: #5BE7FF;
+  --pink: #FF5FA8;
+  --screen-ink: #F2FBFF;
+  --pixel: 'Press Start 2P', ui-monospace, monospace;
+  --body: 'Prompt', 'Noto Sans Thai', system-ui, sans-serif;
+  --hand: 'Mali', 'Noto Sans Thai', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --page: #120C07; --card: #21170F; --ink: #FBEBD8; --muted: #B79F8A; --line: #3B2A1D; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --page: #120C07; --card: #21170F; --ink: #FBEBD8; --muted: #B79F8A; --line: #3B2A1D; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 1rem; line-height: 1.6;
+  padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 420px; margin-inline: auto; display: grid; gap: 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hint { margin: 0; min-height: 1.6em; text-align: center; font-size: .95rem; color: var(--muted); }
+
+.cabinet {
+  padding: 14px 14px 0; border-radius: 30px 30px 10px 10px; border: 4px solid var(--cab-edge);
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 10px, transparent 10px 20px),
+    linear-gradient(180deg, var(--cab), var(--cab-deep));
+  box-shadow: 0 10px 0 rgba(0,0,0,.16);
+}
+.marquee { display: grid; justify-items: center; gap: 2px; padding: 10px 8px 12px; margin-bottom: 12px; text-align: center; background: #1E0F04; border: 3px solid var(--cab-edge); border-radius: 16px; }
+.mq-small { font-family: var(--pixel); font-size: .58rem; letter-spacing: .1em; color: var(--cyan); text-shadow: 0 0 8px var(--cyan); }
+.mq-title { margin: 0; font-family: var(--hand); font-weight: 600; font-size: 1.6rem; line-height: 1.3; color: #FFFFFF; text-shadow: 0 0 6px var(--orange), 0 0 16px var(--orange); }
+
+.bezel { padding: 12px; background: var(--cab-edge); border-radius: 20px; }
+.screen { position: relative; overflow: hidden; border-radius: 12px; color: var(--screen-ink); padding-bottom: 12px; background: radial-gradient(circle at 50% 30%, #2C5A3A, #12281A 78%); }
+.screen::after { content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+
+.hud { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 10px 12px 6px; font-family: var(--pixel); font-size: .58rem; }
+.hud span:nth-child(2) { text-align: center; } .hud span:nth-child(3) { text-align: right; }
+.hud b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.hud .t b { color: var(--cyan); } .hud .s b { color: var(--yellow); } .hud .h b { color: var(--pink); }
+.bar { height: 8px; margin: 0 12px 10px; border: 2px solid var(--screen-ink); border-radius: 4px; background: rgba(0,0,0,.4); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #5BE7FF, #FFE14D); transition: width .15s linear; }
+
+.field { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 12px; }
+.hole { position: relative; aspect-ratio: 1 / 1.05; padding: 0; overflow: hidden; border: 0; border-radius: 12px; background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; font: inherit; }
+.hole::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: 8%; height: 34%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #07100A, #2A1A0E); }
+.hole::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: 3; border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #7A4A26, #5A3416); box-shadow: inset 0 4px 0 #9B6336; }
+.mole { position: absolute; left: 10%; right: 10%; bottom: 20%; z-index: 2; display: grid; justify-items: center; transform: translateY(105%); transition: transform .14s ease-out; pointer-events: none; }
+.hole.up .mole { transform: none; }
+.hole.hit .mole { transform: translateY(16%) scale(1.08, .78); transition-duration: .06s; }
+.mole svg { width: 100%; height: auto; display: block; }
+.tag { position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%); z-index: 4; max-width: 96%; padding: 0 6px; border-radius: 99px; background: #FFFFFF; color: #2A1B10; font-size: .68rem; font-weight: 600; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hole[data-kind="good"] .tag { background: #D5FFE6; }
+.hole[data-kind="gold"] .tag { background: #FFF1A0; }
+.pow { position: absolute; left: 50%; top: 8%; z-index: 6; transform: translateX(-50%) rotate(-8deg) scale(0); font-family: var(--pixel); font-size: .75rem; color: var(--yellow); text-shadow: 0 0 6px #000, 2px 2px 0 #E4572E; white-space: nowrap; pointer-events: none; }
+.hole.hit .pow { animation: pow .35s ease-out both; }
+.hole.hit[data-kind="good"] .pow { color: #FF8FA8; }
+@keyframes pow { 0% { transform: translateX(-50%) rotate(-8deg) scale(.2); } 40% { transform: translateX(-50%) rotate(-8deg) scale(1.15); } 100% { transform: translateX(-50%) rotate(-8deg) scale(1) translateY(-8px); opacity: 0; } }
+.hammer { position: absolute; left: 17%; top: -8%; width: 66%; height: auto; z-index: 5; opacity: 0; transform-origin: 50% 4%; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.hole.hit .hammer { animation: smash .34s ease-in both; }
+@keyframes smash { 0% { opacity: 0; transform: rotate(-70deg); } 25% { opacity: 1; transform: rotate(-35deg); } 55% { opacity: 1; transform: rotate(14deg); } 80% { opacity: 1; transform: rotate(10deg); } 100% { opacity: 0; transform: rotate(6deg); } }
+.hole:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+
+.talk { margin: 10px 12px 0; padding: 8px 12px; min-height: 66px; border: 2px solid var(--screen-ink); border-radius: 6px; background: rgba(5,16,10,.88); font-size: .93rem; line-height: 1.5; }
+.talk p { margin: 0; }
+.talk .a { color: var(--yellow); font-weight: 600; }
+.talk .b { color: #BFFFD7; }
+.talk .c { color: #FFC0D2; }
+
+.big { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(5,16,10,.7); font-family: var(--pixel); font-size: 2.2rem; color: var(--yellow); text-shadow: 0 0 14px var(--orange); }
+.result { position: absolute; inset: 0; z-index: 7; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 16px; text-align: center; background: #0A150E; }
+.rs-tag { font-family: var(--pixel); font-size: .58rem; color: var(--yellow); animation: blink 1s steps(1) infinite; }
+.rs-title { margin: 0; font-family: var(--hand); font-weight: 600; font-size: 1.45rem; line-height: 1.35; color: #FFFFFF; }
+.rs-score { margin: 0; font-family: var(--pixel); font-size: .8rem; color: var(--cyan); }
+.rs-line { margin: 6px 0 0; padding: 10px 14px; border: 2px dashed #5BA77A; border-radius: 12px; font-size: 1rem; color: #E7FFF0; }
+.rs-copy { margin-top: 6px; min-height: 44px; padding: 8px 18px; font: inherit; font-weight: 600; color: var(--cyan); background: transparent; border: 2px solid var(--cyan); border-radius: 12px; cursor: pointer; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.deck { display: grid; gap: 10px; margin: 14px -14px 0; padding: 16px 14px 14px; background: var(--cab-deep); border-top: 4px solid var(--cab-edge); }
+.coin-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.coin { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: 8px 12px; font: inherit; color: #FFFFFF; cursor: pointer; background: #1E0F04; border: 3px solid var(--orange); border-radius: 12px; animation: glow 1.4s ease-in-out infinite; }
+.coin b { font-family: var(--pixel); font-weight: 400; font-size: .58rem; color: var(--yellow); }
+.coin span { font-weight: 600; }
+.coin:disabled { opacity: .5; cursor: default; animation: none; border-color: #4D5A5E; }
+@keyframes glow { 50% { box-shadow: 0 0 20px rgba(255,138,61,.9); } }
+.snd { min-width: 64px; font: inherit; font-size: .8rem; font-weight: 600; color: #FFFFFF; background: transparent; border: 2px solid #4C8B9A; border-radius: 12px; cursor: pointer; }
+.snd[aria-pressed="true"] { border-color: var(--pink); color: var(--pink); }
+.coin:focus-visible, .snd:focus-visible, .rs-copy:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.base { height: 18px; margin: 0 -14px; background: #05242D; border-radius: 0 0 8px 8px; }
+
+.best { margin: 0; text-align: center; font-size: .92rem; color: var(--muted); }
+.best b { color: var(--ink); }
+.ranks { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.ranks li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 14px; border: 2px dashed var(--line); border-radius: 12px; font-size: .92rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ranks li.got { border-style: solid; border-color: var(--orange); color: var(--ink); background: color-mix(in oklab, var(--orange) 16%, var(--card)); }
+h2 { margin: 0; font-family: var(--hand); font-weight: 600; font-size: 1.1rem; line-height: 1.4; text-align: center; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 30; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 99px; background: var(--ink); color: var(--page); font-weight: 600; font-size: .95rem; text-align: center; transition: opacity .25s ease, transform .25s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 380px) { .tag { font-size: .6rem; padding: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .hole.hit .hammer { opacity: 1; transform: rotate(12deg); } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="m-bad" viewBox="0 0 100 84">
+      <path d="M12 84V44C12 20 30 6 50 6S88 20 88 44V84Z" fill="#9B6BFF" stroke="#2A1B50" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="58" rx="22" ry="16" fill="#C8B0FF"/>
+      <path d="M26 30L44 38M74 30L56 38" stroke="#2A1B50" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="36" cy="43" r="5" fill="#2A1B50"/><circle cx="64" cy="43" r="5" fill="#2A1B50"/>
+      <path d="M40 66Q50 58 60 66" fill="none" stroke="#2A1B50" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="m-good" viewBox="0 0 100 84">
+      <path d="M12 84V44C12 20 30 6 50 6S88 20 88 44V84Z" fill="#7FE3AE" stroke="#14513A" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="60" rx="22" ry="15" fill="#C9F7DE"/>
+      <circle cx="34" cy="42" r="5" fill="#14513A"/><circle cx="66" cy="42" r="5" fill="#14513A"/>
+      <circle cx="26" cy="52" r="6" fill="#FF8FA8" opacity=".7"/><circle cx="74" cy="52" r="6" fill="#FF8FA8" opacity=".7"/>
+      <path d="M40 50Q50 62 60 50" fill="none" stroke="#14513A" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="m-gold" viewBox="0 0 100 84">
+      <path d="M12 84V44C12 20 30 6 50 6S88 20 88 44V84Z" fill="#FFD23D" stroke="#7A5200" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="60" rx="22" ry="15" fill="#FFF0A0"/>
+      <path d="M28 42Q34 34 40 42M60 42Q66 34 72 42" fill="none" stroke="#7A5200" stroke-width="4" stroke-linecap="round"/>
+      <path d="M38 52Q50 68 62 52Z" fill="#7A5200"/>
+      <path d="M86 8l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFFFFF"/>
+    </symbol>
+    <symbol id="hm" viewBox="0 0 80 110">
+      <rect x="34" y="2" width="12" height="76" rx="5" fill="#C98A47" stroke="#2A1B10" stroke-width="4"/>
+      <rect x="8" y="66" width="64" height="38" rx="9" fill="#AEBBC9" stroke="#2A1B10" stroke-width="4"/>
+      <rect x="14" y="72" width="52" height="9" rx="4" fill="#E6EEF6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <div class="cabinet">
+    <div class="marquee"><span class="mq-small">WHACK-A-WORRY</span><h1 class="mq-title">ตู้ตีตัวกวนใจ</h1></div>
+    <div class="bezel">
+      <div class="screen" id="screen">
+        <div class="hud"><span class="t">TIME <b id="time">30</b></span><span class="s">SCORE <b id="score">0000</b></span><span class="h">HI <b id="hi">0000</b></span></div>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="field" id="field"></div>
+        <div class="talk" id="talk" aria-hidden="true"></div>
+        <p class="sr" id="live" aria-live="polite"></p>
+        <div class="big" id="big" hidden></div>
+        <div class="result" id="result" hidden>
+          <span class="rs-tag" id="rsTag">TIME UP</span>
+          <h2 class="rs-title" id="rsTitle" style="color:#fff"></h2>
+          <p class="rs-score" id="rsScore"></p>
+          <p class="rs-line" id="rsLine"></p>
+          <button class="rs-copy" id="rsCopy" type="button">คัดลอกข้อความ</button>
+        </div>
+      </div>
+    </div>
+    <div class="deck">
+      <div class="coin-row">
+        <button class="coin" id="coin" type="button"><b>INSERT COIN</b><span id="coinTxt">หยอดเหรียญ</span></button>
+        <button class="snd" id="snd" type="button" aria-pressed="false">เสียง<br>ปิด</button>
+      </div>
+    </div>
+    <div class="base"></div>
+  </div>
+
+  <p class="hint" id="hint"></p>
+  <p class="best" id="best"></p>
+
+  <section aria-labelledby="rk" style="display:grid;gap:10px">
+    <h2 id="rk">ฉายาจากคะแนน</h2>
+    <ul class="ranks" id="ranks"></ul>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* แก้มุกตรงนี้ได้เลย BAD = ตัวกวนใจ (ตีได้) GOOD = ของดีห้ามตี GOLD = โบนัสเวลา RANKS = ฉายาตามคะแนน LINES = ข้อความรางวัลท้ายเกม */
+const BAD = [
+  ['ประชุมด่วน', 'ขอ 5 นาที... ตอน 5 โมงครึ่ง? ปัง ยกเลิกประชุม'],
+  ['แก้งานรอบ 7', 'รอบที่ 7 กลายเป็นรอบสุดท้ายแล้ว'],
+  ['ฝนตก', 'ฝนหยุดแล้ว (ตามกฎของตู้เกม)'],
+  ['คิวยาว', 'คิวถูกลัดแล้ว ไปต่อได้เลย'],
+  ['เมลตีกลับ', 'ไม่ต้องส่งใหม่ ปล่อยมันไป'],
+  ['แชทเด้ง', 'ปิดเสียงแล้ว สงบสุข'],
+  ['ตื่นเช้า', 'พรุ่งนี้ตื่นสายอีก 5 นาที (อนุมัติแล้ว)'],
+  ['ขอด่วนวันนี้', 'ด่วนมาก... ถึงพรุ่งนี้'],
+  ['ลืมแนบไฟล์', 'แนบแล้ว... ในใจ ปัง ปล่อยผ่านได้'],
+  ['เน็ตหลุด', 'เน็ตกลับมาแล้ว เพราะกลัวโดนตี'],
+  ['แจ้งเตือนรัว', 'ปิดแจ้งเตือนแล้ว ใจสงบ'],
+  ['งานเข้าเย็น', 'งานเข้าก็ตีส่งกลับ ไปเลิกงานต่อ'],
+  ['กาแฟหมด', 'เติมกาแฟให้แล้ว (ในจินตนาการ)'],
+  ['รถติด', 'ติดก็ฟังเพลงไป ส่วนตัวนี้ตีไปแล้ว'],
+  ['นอนไม่พอ', 'คืนนี้ได้นอนเต็มอิ่ม ตู้การันตี'],
+  ['ลืมรหัส', 'จำได้แล้ว คือ 1234 (ห้ามใช้จริง)'],
+  ['รายงานด่วน', 'ส่งพรุ่งนี้ได้ ตู้ขออนุมัติให้'],
+  ['ปริ้นไม่ออก', 'ออกแล้ว กระดาษไม่ติดด้วย'],
+  ['ของหายอีก', 'เจอแล้ว อยู่ในกระเป๋านั่นแหละ'],
+  ['ปลุกตีห้า', 'ตั้งใหม่เป็นบ่ายสอง (ในฝัน)']
+];
+const GOOD = [
+  ['ขนม', 'ตีขนมเหรอ! ใจร้ายมาก ขอโทษขนมเดี๋ยวนี้'],
+  ['หมอน', 'หมอนงอนแล้ว ต้องง้อด้วยการนอน'],
+  ['ชานม', 'ชานมหก ใจก็หก'],
+  ['ผ้าห่ม', 'ตีผ้าห่ม ผ้าห่มเสียใจ ต้องไปห่มให้หายงอน'],
+  ['เพลงโปรด', 'ตีเพลงโปรดทำไม เพลงสะดุดเลย'],
+  ['ไอติม', 'ไอติมละลายเพราะโดนตี เสียดายมาก']
+];
+const GOLD = ['วันหยุด', 'วันหยุดมาแล้ว! เวลาเพิ่มอีก 4 วินาที'];
+const RANKS = [
+  [0, 'มือใหม่ใจเย็น'], [600, 'นักระบายระดับต้น'], [1400, 'ผู้พิชิตงานด่วน'],
+  [2400, 'ตำนานล้างโต๊ะ'], [3600, 'ตัวท็อปเลิกงานตรงเวลา']
+];
+const LINES = [
+  'ตีเก่งขนาดนี้ งานที่เหลือก็แค่เบาๆ',
+  'วันนี้ระบายไปแล้ว พรุ่งนี้ค่อยเหนื่อยใหม่',
+  'ถ้าเรื่องกวนใจเด้งมาอีก ให้ตีด้วยสายตาไปก่อน',
+  'พักมือก่อน ข้อมือไม่ใช่ของฟรี',
+  'ตัวกวนใจทั้งหมดขอลาออกจากตัวคุณแล้ว',
+  'คำเตือน: ห้ามตีขนม ผิดกฎของตู้',
+  'คะแนนไม่สำคัญเท่าที่ได้ยิ้มระหว่างตี',
+  'ผ่านมาได้ถึงตรงนี้ ก็ตีปัญหามาเยอะแล้ว',
+  'ไปกินของอร่อยเป็นรางวัลได้เลย ตู้อนุมัติ',
+  'ตีอีกรอบก็ได้ เหรียญฟรีตลอด'
+];
+const TOTAL = 30;
+
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mem = {};
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const pad = n => String(n).padStart(4, '0');
+const rankOf = s => { let r = RANKS[0]; RANKS.forEach(x => { if (s >= x[0]) r = x; }); return r; };
+
+let hi = parseInt(lsGet('whack-hi-v1') || '0', 10) || 0;
+let bestIdx = parseInt(lsGet('whack-rank-v1') || '0', 10) || 0;
+let phase = 'idle', score = 0, left = TOTAL, combo = 0, endAt = 0, run = 0, lastLine = '', toastT = 0, spawnT = 0, tickT = 0;
+const holes = [];
+
+/* เสียง */
+let audio = null, soundOn = false;
+function beep(freqs, dur = 0.07, type = 'square') {
+  if (!soundOn || !audio) return;
+  try {
+    const t = audio.currentTime;
+    freqs.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * dur);
+      g.gain.exponentialRampToValueAtTime(0.1, t + i * dur + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * dur + dur);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t + i * dur); o.stop(t + i * dur + dur + 0.02);
+    });
+  } catch (e) {}
+}
+$('snd').addEventListener('click', () => {
+  if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; } }
+  soundOn = !soundOn && !!audio;
+  $('snd').setAttribute('aria-pressed', String(soundOn));
+  $('snd').innerHTML = soundOn ? 'เสียง<br>เปิด' : 'เสียง<br>ปิด';
+  if (soundOn) beep([660, 880]);
+});
+
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
+function hint(t) { $('hint').textContent = t; }
+function talk(cls, text) {
+  const d = $('talk'); d.textContent = '';
+  const p = document.createElement('p'); p.className = cls; p.textContent = text; d.append(p);
+  $('live').textContent = text;
+}
+function setScore(v) { score = Math.max(0, v); $('score').textContent = pad(score); }
+function setTime(v) { left = Math.max(0, v); $('time').textContent = Math.ceil(left); $('barFill').style.width = Math.min(100, left / TOTAL * 100) + '%'; }
+
+/* ช่องตัวตุ่น */
+function buildField() {
+  const f = $('field');
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'hole'; b.setAttribute('aria-label', 'ช่อง ' + (i + 1));
+    b.innerHTML = '<span class="mole"><svg viewBox="0 0 100 84" aria-hidden="true"><use href="#m-bad"/></svg></span><span class="tag"></span><span class="pow"></span><svg class="hammer" viewBox="0 0 80 110" aria-hidden="true"><use href="#hm"/></svg>';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); hit(i); });
+    b.addEventListener('click', e => { if (e.detail === 0) hit(i); });
+    f.append(b);
+    holes.push({ el: b, active: false, hit: false, kind: '', label: '', t: 0, line: '' });
+  }
+}
+function show(i, kind, item, dur) {
+  const h = holes[i];
+  h.active = true; h.hit = false; h.kind = kind; h.label = item[0]; h.line = item[1];
+  h.el.dataset.kind = kind;
+  h.el.querySelector('use').setAttribute('href', '#m-' + kind);
+  h.el.querySelector('.tag').textContent = item[0];
+  h.el.classList.remove('hit'); h.el.classList.add('up');
+  h.el.setAttribute('aria-label', 'ช่อง ' + (i + 1) + ' ' + item[0]);
+  clearTimeout(h.t);
+  h.t = setTimeout(() => hide(i), dur);
+}
+function hide(i) {
+  const h = holes[i];
+  clearTimeout(h.t);
+  h.active = false; h.hit = false;
+  h.el.classList.remove('up', 'hit');
+  h.el.setAttribute('aria-label', 'ช่อง ' + (i + 1));
+}
+function hideAll() { holes.forEach((_, i) => hide(i)); }
+
+function spawn(id) {
+  if (id !== run || phase !== 'play') return;
+  const prog = 1 - left / TOTAL;
+  const free = holes.map((h, i) => (h.active ? -1 : i)).filter(i => i >= 0);
+  if (free.length) {
+    const i = rnd(free);
+    const r = Math.random();
+    const goldUp = holes.some(h => h.active && h.kind === 'gold');
+    const dur = 1150 - prog * 480 + Math.random() * 250;
+    if (r < 0.07 && !goldUp && left > 4) show(i, 'gold', GOLD, dur + 150);
+    else if (r < 0.28) show(i, 'good', rnd(GOOD), dur + 100);
+    else show(i, 'bad', rnd(BAD), dur);
+  }
+  spawnT = setTimeout(() => spawn(id), 640 - prog * 280 + Math.random() * 240);
+}
+
+function hit(i) {
+  const h = holes[i];
+  if (phase !== 'play' || !h.active || h.hit) return;
+  h.hit = true; clearTimeout(h.t);
+  const pow = h.el.querySelector('.pow');
+  if (h.kind === 'bad') {
+    combo++;
+    const gain = 100 + Math.min(combo, 10) * 10;
+    setScore(score + gain);
+    pow.textContent = '+' + gain;
+    talk('b', h.label + ': ' + h.line);
+    beep([392, 523], 0.05); buzz(35);
+    if (combo === 5 || combo === 10) { talk('a', 'COMBO x' + combo + '! ' + h.line); beep([659, 880, 1175], 0.06); buzz([40, 30, 40, 30, 90]); }
+  } else if (h.kind === 'good') {
+    combo = 0;
+    setScore(score - 150);
+    pow.textContent = '-150';
+    talk('c', h.label + ': ' + h.line);
+    beep([196, 147], 0.1, 'sawtooth'); buzz([60, 40, 60]);
+  } else {
+    setScore(score + 500);
+    endAt += 4000; setTime((endAt - performance.now()) / 1000);
+    pow.textContent = '+500 +4s';
+    talk('a', h.label + ': ' + h.line);
+    beep([784, 988, 1319, 1568], 0.07); buzz([30, 30, 30, 30, 80]);
+  }
+  h.el.classList.add('hit');
+  setTimeout(() => { if (holes[i] === h && h.hit) hide(i); }, reduced ? 120 : 300);
+}
+
+/* รอบเกม */
+async function countdown(id) {
+  const big = $('big'); big.hidden = false;
+  for (const t of ['3', '2', '1', 'GO!']) {
+    if (id !== run) return false;
+    big.textContent = t; beep(t === 'GO!' ? [880, 1175] : [440], 0.1);
+    await new Promise(r => setTimeout(r, reduced ? 250 : 600));
+  }
+  big.hidden = true;
+  return id === run;
+}
+async function start() {
+  if (phase !== 'idle' && phase !== 'over') return;
+  const id = ++run;
+  phase = 'count';
+  $('result').hidden = true;
+  hideAll(); combo = 0; setScore(0); setTime(TOTAL);
+  $('coin').disabled = true; $('coinTxt').textContent = 'กำลังเล่น';
+  talk('a', 'ตีตัวสีม่วง! ห้ามตีตัวสีเขียว');
+  hint('แตะตัวกวนใจให้ไว ตัวเขียวห้ามตี ตัวทองให้เวลาเพิ่ม');
+  if (!(await countdown(id))) return;
+  phase = 'play';
+  endAt = performance.now() + TOTAL * 1000;
+  spawn(id);
+  tickT = setInterval(() => {
+    if (id !== run) { clearInterval(tickT); return; }
+    const l = (endAt - performance.now()) / 1000;
+    setTime(l);
+    if (l <= 0) { clearInterval(tickT); finish(id); }
+  }, 100);
+}
+function finish(id) {
+  if (id !== run) return;
+  phase = 'over';
+  clearTimeout(spawnT); hideAll();
+  const isHi = score > hi;
+  if (isHi) { hi = score; lsSet('whack-hi-v1', String(hi)); $('hi').textContent = pad(hi); }
+  const r = rankOf(score), ri = RANKS.indexOf(r);
+  if (ri > bestIdx || lsGet('whack-rank-v1') === null) { bestIdx = Math.max(bestIdx, ri); lsSet('whack-rank-v1', String(bestIdx)); }
+  let line; do { line = rnd(LINES); } while (line === lastLine && LINES.length > 1);
+  lastLine = line;
+  $('rsTag').textContent = isHi && score > 0 ? 'TIME UP · NEW HI!' : 'TIME UP';
+  $('rsTitle').textContent = r[1];
+  $('rsScore').textContent = 'SCORE ' + pad(score);
+  $('rsLine').textContent = line;
+  $('result').hidden = false;
+  $('live').textContent = `หมดเวลา ได้ฉายา ${r[1]} คะแนน ${score} ${line}`;
+  beep([523, 659, 784, 1047], 0.11);
+  $('coin').disabled = false; $('coinTxt').textContent = 'หยอดอีกรอบ';
+  hint('เหรียญฟรี เล่นอีกกี่รอบก็ได้');
+  renderRanks();
+}
+function renderRanks() {
+  const ul = $('ranks'); ul.textContent = '';
+  RANKS.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.className = i <= bestIdx && lsGet('whack-rank-v1') !== null ? 'got' : '';
+    const a = document.createElement('span'); a.textContent = i <= bestIdx && lsGet('whack-rank-v1') !== null ? r[1] : '???';
+    const b = document.createElement('span'); b.textContent = r[0] + '+';
+    li.append(a, b); ul.append(li);
+  });
+  const done = lsGet('whack-rank-v1') !== null;
+  $('best').innerHTML = done ? 'ฉายาสูงสุดของคุณ: <b></b>' : 'ยังไม่เคยเล่น ลองสักรอบ';
+  if (done) $('best').querySelector('b').textContent = RANKS[bestIdx][1];
+}
+
+$('coin').addEventListener('click', start);
+$('rsCopy').addEventListener('click', async () => {
+  const text = `${$('rsTitle').textContent} ${$('rsLine').textContent}`;
+  try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว ส่งต่อให้ใครก็ได้'); }
+  catch (e) { toast('คัดลอกไม่ได้ ลองแตะค้างที่ข้อความ'); }
+});
+document.addEventListener('keydown', e => { if (/^[1-9]$/.test(e.key) && phase === 'play') hit(Number(e.key) - 1); });
+
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = performance.now();
+  else { if (hiddenAt && phase === 'play') endAt += performance.now() - hiddenAt; hiddenAt = 0; }
+});
+
+/* เริ่มต้น */
+buildField();
+$('hi').textContent = pad(hi);
+setTime(TOTAL); setScore(0);
+talk('a', 'หยอดเหรียญ แล้วตีตัวกวนใจให้ไว');
+hint('หยอดเหรียญเพื่อเริ่ม เหรียญฟรี ไม่จำกัด');
+renderRanks();
+</script>
+</body></html>
